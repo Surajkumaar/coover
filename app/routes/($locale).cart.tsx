@@ -86,8 +86,8 @@ export default function CartRoute() {
   const cart = useLoaderData<typeof loader>();
 
   return (
-    <div className="cart">
-      <h1>Cart</h1>
+    <div className="w-full max-w-7xl px-4 py-8 mx-auto">
+      <h1 className="text-3xl font-bold mb-8">Shopping Cart</h1>
       <Cart layout="page" cart={cart} />
       <Analytics.CartView />
     </div>

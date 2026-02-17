@@ -17,6 +17,38 @@
   --height-nav: 3rem;
   --screen-height: 100vh;
   --screen-height-dynamic: 100vh;
+  
+  /* Shadcn/ui design tokens */
+  --background: 0 0% 100%;
+  --foreground: 220 9% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 9% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 9% 13%;
+  --primary: 200 100% 38%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 220 9% 13%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 220 9% 46%;
+  --accent: 0 0% 96%;
+  --accent-foreground: 220 9% 13%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 200 100% 38%;
+  --radius: 0.5rem;
+  
+  /* Decathlon specific colors */
+  --decathlon-blue: 200 100% 38%;
+  --decathlon-dark: 220 9% 13%;
+  --sale-red: 0 84% 50%;
+  --sale-red-foreground: 0 0% 100%;
+  --online-exclusive: 45 100% 51%;
+  --price-drop: 25 95% 53%;
+  --rating-star: 45 93% 47%;
+  --success: 142 76% 36%;
 
   @media (min-width: 32em) {
     --height-nav: 4rem;
@@ -63,7 +95,8 @@ shop-pay-button {
   }
 
   body {
-    @apply border-primary/10 bg-contrast text-primary/90 antialiased;
+    @apply border-primary/10 bg-background text-foreground antialiased;
+    font-family: 'Roboto', 'Segoe UI', sans-serif;
   }
 
   html {
@@ -178,5 +211,14 @@ shop-pay-button {
     img {
       @apply aspect-[inherit] w-full object-cover;
     }
+  
+  /* Custom scrollbar for category rows */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
   }
 }

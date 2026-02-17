@@ -16,6 +16,7 @@ import {Heading, PageHeader, Section, Text} from '~/components/Text';
 import {Input} from '~/components/Input';
 import {Grid} from '~/components/Grid';
 import {ProductCard} from '~/components/ProductCard';
+import {Button} from '~/components/Button';
 import {ProductSwimlane} from '~/components/ProductSwimlane';
 import {FeaturedCollections} from '~/components/FeaturedCollections';
 import {PRODUCT_CARD_FRAGMENT} from '~/data/fragments';
@@ -121,16 +122,16 @@ export default function Search() {
 
               return (
                 <>
-                  <div className="flex items-center justify-center mt-6">
-                    <PreviousLink className="inline-block rounded font-medium text-center py-3 px-6 border border-primary/10 bg-contrast text-primary w-full">
+                  <div className="flex items-center justify-center mb-6">
+                    <Button as={PreviousLink} variant="secondary" width="full">
                       {isLoading ? 'Loading...' : 'Previous'}
-                    </PreviousLink>
+                    </Button>
                   </div>
                   <Grid data-test="product-grid">{itemsMarkup}</Grid>
                   <div className="flex items-center justify-center mt-6">
-                    <NextLink className="inline-block rounded font-medium text-center py-3 px-6 border border-primary/10 bg-contrast text-primary w-full">
+                    <Button as={NextLink} variant="secondary" width="full">
                       {isLoading ? 'Loading...' : 'Next'}
-                    </NextLink>
+                    </Button>
                   </div>
                 </>
               );

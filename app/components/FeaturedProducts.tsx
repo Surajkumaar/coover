@@ -1,15 +1,15 @@
 import clsx from 'clsx';
-import {useEffect, useId, useMemo} from 'react';
-import {useFetcher} from '@remix-run/react';
+import { useEffect, useId, useMemo, useRef } from 'react';
+import { useFetcher } from '@remix-run/react';
 import type {
   Product,
   ProductSortKeys,
 } from '@shopify/hydrogen/storefront-api-types';
 
-import {Heading, Text} from '~/components/Text';
-import {ProductCard} from '~/components/ProductCard';
-import {Skeleton} from '~/components/Skeleton';
-import {usePrefixPathWithLocale} from '~/lib/utils';
+import { Heading, Text } from '~/components/Text';
+import { ProductCard } from '~/components/ProductCard';
+import { Skeleton } from '~/components/Skeleton';
+import { usePrefixPathWithLocale } from '~/lib/utils';
 
 interface FeaturedProductsProps {
   count: number;
@@ -40,22 +40,29 @@ export function FeaturedProducts({
   reverse,
   sortKey = 'BEST_SELLING',
 }: FeaturedProductsProps) {
-  const {load, data} = useFetcher<{products: Product[]}>();
   const queryString = useMemo(
     () =>
-      Object.entries({count, sortKey, query, reverse})
+      Object.entries({ count, sortKey, query, reverse })
         .map(([key, val]) => (val ? `${key}=${val}` : null))
         .filter(Boolean)
         .join('&'),
     [count, sortKey, query, reverse],
   );
+
+  const fetcher = useFetcher<{ products: Product[] }>();
+
   const productsApiPath = usePrefixPathWithLocale(
     `/api/products?${queryString}`,
   );
 
   useEffect(() => {
-    load(productsApiPath);
-  }, [load, productsApiPath]);
+    // Only load if we haven't started loading this specific query
+    if (fetcher.state === 'idle' && !fetcher.data) {
+      fetcher.load(productsApiPath);
+    }
+  }, [fetcher.state, fetcher.data, productsApiPath]);
+
+  const products = fetcher.data?.products;
 
   return (
     <>
@@ -71,7 +78,7 @@ export function FeaturedProducts({
         <FeatureProductsContent
           count={count}
           onClick={onClose}
-          products={data?.products}
+          products={products}
         />
       </div>
     </>
@@ -113,10 +120,10 @@ function FeatureProductsContent({
     <>
       {products.map((product) => (
         <ProductCard
-          product={product}
           key={product.id}
-          onClick={onClick}
+          product={product}
           quickAdd
+          onClick={onClick}
         />
       ))}
     </>

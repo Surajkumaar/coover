@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import {useRef} from 'react';
+import { useRef } from 'react';
 import useScroll from 'react-use/esm/useScroll';
 import {
   flattenConnection,
@@ -17,12 +17,12 @@ import type {
   CartLineUpdateInput,
 } from '@shopify/hydrogen/storefront-api-types';
 
-import {Button} from '~/components/Button';
-import {Text, Heading} from '~/components/Text';
-import {Link} from '~/components/Link';
-import {IconRemove} from '~/components/Icon';
-import {FeaturedProducts} from '~/components/FeaturedProducts';
-import {getInputStyleClasses} from '~/lib/utils';
+import { Button } from '~/components/Button';
+import { Text, Heading } from '~/components/Text';
+import { Link } from '~/components/Link';
+import { IconRemove } from '~/components/Icon';
+import { FeaturedProducts } from '~/components/FeaturedProducts';
+import { getInputStyleClasses } from '~/lib/utils';
 
 type Layouts = 'page' | 'drawer';
 
@@ -65,7 +65,7 @@ export function CartDetails({
       {cartHasItems && (
         <CartSummary cost={cart.cost} layout={layout}>
           <CartDiscounts discountCodes={cart.discountCodes} />
-          <CartCheckoutActions checkoutUrl={cart.checkoutUrl} />
+          <CartCheckoutActions checkoutUrl={cart.checkoutUrl} layout={layout} />
         </CartSummary>
       )}
     </div>
@@ -85,7 +85,7 @@ function CartDiscounts({
   const codes: string[] =
     discountCodes
       ?.filter((discount) => discount.applicable)
-      ?.map(({code}) => code) || [];
+      ?.map(({ code }) => code) || [];
 
   return (
     <>
@@ -98,7 +98,7 @@ function CartDiscounts({
               <button>
                 <IconRemove
                   aria-hidden="true"
-                  style={{height: 18, marginRight: 4}}
+                  style={{ height: 18, marginRight: 4 }}
                 />
               </button>
             </UpdateDiscountForm>
@@ -107,25 +107,7 @@ function CartDiscounts({
         </div>
       </dl>
 
-      {/* Show an input to apply a discount */}
-      <UpdateDiscountForm discountCodes={codes}>
-        <div
-          className={clsx(
-            'flex',
-            'items-center gap-4 justify-between text-copy',
-          )}
-        >
-          <input
-            className={getInputStyleClasses()}
-            type="text"
-            name="discountCode"
-            placeholder="Discount code"
-          />
-          <button className="flex justify-end font-medium whitespace-nowrap">
-            Apply Discount
-          </button>
-        </div>
-      </UpdateDiscountForm>
+
     </>
   );
 }
@@ -159,7 +141,7 @@ function CartLines({
 }) {
   const currentLines = cartLines ? flattenConnection(cartLines) : [];
   const scrollRef = useRef(null);
-  const {y} = useScroll(scrollRef);
+  const { y } = useScroll(scrollRef);
 
   const className = clsx([
     y > 0 ? 'border-t' : '',
@@ -176,23 +158,36 @@ function CartLines({
     >
       <ul className="grid gap-6 md:gap-10">
         {currentLines.map((line) => (
-          <CartLineItem key={line.id} line={line as CartLine} />
+          <CartLineItem key={line.id} line={line as CartLine} layout={layout} />
         ))}
       </ul>
     </section>
   );
 }
 
-function CartCheckoutActions({checkoutUrl}: {checkoutUrl: string}) {
+function CartCheckoutActions({
+  checkoutUrl,
+  layout
+}: {
+  checkoutUrl: string;
+  layout: Layouts;
+}) {
   if (!checkoutUrl) return null;
 
   return (
-    <div className="flex flex-col mt-2">
+    <div className="flex flex-col mt-2 gap-2">
       <a href={checkoutUrl} target="_self">
         <Button as="span" width="full">
           Continue to Checkout
         </Button>
       </a>
+      {layout === 'drawer' && (
+        <Link to="/cart" className="w-full">
+          <Button as="span" width="full" variant="secondary">
+            View Cart
+          </Button>
+        </Link>
+      )}
       {/* @todo: <CartShopPayButton cart={cart} /> */}
     </div>
   );
@@ -239,12 +234,12 @@ type OptimisticData = {
   quantity?: number;
 };
 
-function CartLineItem({line}: {line: CartLine}) {
+function CartLineItem({ line, layout }: { line: CartLine; layout: Layouts }) {
   const optimisticData = useOptimisticData<OptimisticData>(line?.id);
 
   if (!line?.id) return null;
 
-  const {id, quantity, merchandise} = line;
+  const { id, quantity, merchandise } = line;
 
   if (typeof quantity === 'undefined' || !merchandise?.product) return null;
 
@@ -292,9 +287,9 @@ function CartLineItem({line}: {line: CartLine}) {
 
           <div className="flex items-center gap-2">
             <div className="flex justify-start text-copy">
-              <CartLineQuantityAdjust line={line} />
+              <CartLineQuantityAdjust line={line} layout={layout} />
             </div>
-            <ItemRemoveButton lineId={id} />
+            <ItemRemoveButton lineId={id} layout={layout} />
           </div>
         </div>
         <Text>
@@ -305,7 +300,9 @@ function CartLineItem({line}: {line: CartLine}) {
   );
 }
 
-function ItemRemoveButton({lineId}: {lineId: CartLine['id']}) {
+function ItemRemoveButton({ lineId, layout = 'drawer' }: { lineId: CartLine['id']; layout?: Layouts }) {
+  const textColor = layout === 'drawer' ? 'text-white' : 'text-gray-900';
+
   return (
     <CartForm
       route="/cart"
@@ -315,18 +312,18 @@ function ItemRemoveButton({lineId}: {lineId: CartLine['id']}) {
       }}
     >
       <button
-        className="flex items-center justify-center w-10 h-10 border rounded"
+        className={`flex items-center justify-center w-10 h-10 border rounded ${textColor} hover:opacity-70`}
         type="submit"
       >
         <span className="sr-only">Remove</span>
         <IconRemove aria-hidden="true" />
       </button>
-      <OptimisticInput id={lineId} data={{action: 'remove'}} />
+      <OptimisticInput id={lineId} data={{ action: 'remove' }} />
     </CartForm>
   );
 }
 
-function CartLineQuantityAdjust({line}: {line: CartLine}) {
+function CartLineQuantityAdjust({ line, layout = 'drawer' }: { line: CartLine; layout?: Layouts }) {
   const optimisticId = line?.id;
   const optimisticData = useOptimisticData<OptimisticData>(optimisticId);
 
@@ -334,9 +331,11 @@ function CartLineQuantityAdjust({line}: {line: CartLine}) {
 
   const optimisticQuantity = optimisticData?.quantity || line.quantity;
 
-  const {id: lineId} = line;
+  const { id: lineId } = line;
   const prevQuantity = Number(Math.max(0, optimisticQuantity - 1).toFixed(0));
   const nextQuantity = Number((optimisticQuantity + 1).toFixed(0));
+
+  const textColor = layout === 'drawer' ? 'text-white' : 'text-gray-900';
 
   return (
     <>
@@ -344,7 +343,7 @@ function CartLineQuantityAdjust({line}: {line: CartLine}) {
         Quantity, {optimisticQuantity}
       </label>
       <div className="flex items-center border rounded">
-        <UpdateCartButton lines={[{id: lineId, quantity: prevQuantity}]}>
+        <UpdateCartButton lines={[{ id: lineId, quantity: prevQuantity }]}>
           <button
             name="decrease-quantity"
             aria-label="Decrease quantity"
@@ -355,16 +354,16 @@ function CartLineQuantityAdjust({line}: {line: CartLine}) {
             <span>&#8722;</span>
             <OptimisticInput
               id={optimisticId}
-              data={{quantity: prevQuantity}}
+              data={{ quantity: prevQuantity }}
             />
           </button>
         </UpdateCartButton>
 
-        <div className="px-2 text-center" data-test="item-quantity">
+        <div className={`px-2 text-center ${textColor}`} data-test="item-quantity">
           {optimisticQuantity}
         </div>
 
-        <UpdateCartButton lines={[{id: lineId, quantity: nextQuantity}]}>
+        <UpdateCartButton lines={[{ id: lineId, quantity: nextQuantity }]}>
           <button
             className="w-10 h-10 transition text-primary/50 hover:text-primary"
             name="increase-quantity"
@@ -374,7 +373,7 @@ function CartLineQuantityAdjust({line}: {line: CartLine}) {
             <span>&#43;</span>
             <OptimisticInput
               id={optimisticId}
-              data={{quantity: nextQuantity}}
+              data={{ quantity: nextQuantity }}
             />
           </button>
         </UpdateCartButton>
@@ -436,7 +435,7 @@ export function CartEmpty({
   onClose?: () => void;
 }) {
   const scrollRef = useRef(null);
-  const {y} = useScroll(scrollRef);
+  const { y } = useScroll(scrollRef);
 
   const container = {
     drawer: clsx([
@@ -449,6 +448,8 @@ export function CartEmpty({
     ]),
   };
 
+  if (hidden) return null;
+
   return (
     <div ref={scrollRef} className={container[layout]} hidden={hidden}>
       <section className="grid gap-6">
@@ -460,15 +461,18 @@ export function CartEmpty({
           <Button onClick={onClose}>Continue shopping</Button>
         </div>
       </section>
-      <section className="grid gap-8 pt-16">
-        <FeaturedProducts
-          count={4}
-          heading="Shop Best Sellers"
-          layout={layout}
-          onClose={onClose}
-          sortKey="BEST_SELLING"
-        />
-      </section>
+      {/* Only show featured products in page layout, not drawer */}
+      {layout === 'page' && (
+        <section className="grid gap-8 pt-16">
+          <FeaturedProducts
+            count={4}
+            heading="Shop Best Sellers"
+            layout={layout}
+            onClose={onClose}
+            sortKey="BEST_SELLING"
+          />
+        </section>
+      )}
     </div>
   );
 }
